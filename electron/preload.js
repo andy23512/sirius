@@ -43,6 +43,11 @@ contextBridge.exposeInMainWorld('sirius', {
     },
   },
 
+  /** Tells the main process which language the UI uses (for the tray menu). */
+  language: {
+    set: (language) => ipcRenderer.send('language-set', language),
+  },
+
   /** macOS Accessibility permission (needed for global key capture). */
   accessibility: {
     getStatus: () => ipcRenderer.invoke('accessibility-get-status'),

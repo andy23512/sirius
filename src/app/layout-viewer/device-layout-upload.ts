@@ -1,4 +1,5 @@
 import { DeviceLayout } from 'tangent-cc-lib';
+import { DEFAULT_MESSAGES, Messages } from '../i18n/messages';
 
 /** Devices whose layout entry we accept from a full CharaChorder backup. */
 const ACCEPTED_DEVICES = ['One', 'ONE', 'TWO', 'M4G'];
@@ -7,18 +8,23 @@ const ACCEPTED_DEVICES = ['One', 'ONE', 'TWO', 'M4G'];
  * Parse an uploaded CharaChorder layout file into a DeviceLayout. Accepts either
  * a full backup ({ history: [[ { type: 'layout', device, layout } ... ]] }) or a
  * bare layout object ({ layout: [...] }). Ported from Alnitak's
- * loadDeviceLayoutFile() + DeviceLayoutImportDialog.
+ * loadDeviceLayoutFile() + DeviceLayoutImportDialog. Error messages are written in
+ * the language of `messages`.
  */
-export function parseDeviceLayoutFile(fileName: string, text: string): DeviceLayout {
+export function parseDeviceLayoutFile(
+  fileName: string,
+  text: string,
+  messages: Messages = DEFAULT_MESSAGES,
+): DeviceLayout {
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('File is not valid JSON.');
+    throw new Error(messages.errorInvalidJson);
   }
 
   if (typeof data !== 'object' || data === null) {
-    throw new Error('No CharaChorder layout found in this file.');
+    throw new Error(messages.errorNoLayout);
   }
 
   const record = data as { history?: unknown; layout?: unknown };
@@ -38,13 +44,13 @@ export function parseDeviceLayoutFile(fileName: string, text: string): DeviceLay
   }
 
   if (!layoutItem || !Array.isArray(layoutItem.layout)) {
-    throw new Error('No CharaChorder layout found in this file.');
+    throw new Error(messages.errorNoLayout);
   }
 
   const layout = layoutItem.layout;
-  validateLayoutShape(layout);
+  validateLayoutShape(layout, messages);
 
-  const name = fileName.replace(/\.[^.]+$/, '') || 'Uploaded layout';
+  const name = fileName.replace(/\.[^.]+$/, '') || messages.uploadedLayout;
   return {
     id: `${name}-${Date.now()}`,
     name,
@@ -52,9 +58,9 @@ export function parseDeviceLayoutFile(fileName: string, text: string): DeviceLay
   };
 }
 
-function validateLayoutShape(layout: unknown[]): void {
+function validateLayoutShape(layout: unknown[], messages: Messages): void {
   if (layout.length < 3 || layout.length > 4) {
-    throw new Error(`Expected 3 or 4 layers, found ${layout.length}.`);
+    throw new Error(messages.errorLayerCount(layout.length));
   }
   for (const layer of layout) {
     if (
@@ -62,9 +68,7 @@ function validateLayoutShape(layout: unknown[]): void {
       (layer.length !== 90 && layer.length !== 67) ||
       layer.some((code) => typeof code !== 'number')
     ) {
-      throw new Error(
-        'Each layer must be an array of 90 (3D) or 67 (Lite/X) numeric action codes.',
-      );
+      throw new Error(messages.errorLayerShape);
     }
   }
 }

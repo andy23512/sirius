@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MESSAGES } from '../i18n/messages';
 import { DeviceLayoutService } from '../layout-viewer/device-layout.service';
 import { KeyboardLayoutService } from '../layout-viewer/keyboard-layout.service';
 import { ViewSettingsService } from '../layout-viewer/view-settings.service';
@@ -26,8 +27,9 @@ describe('SettingsDialogComponent', () => {
 
   const root = () => fixture.nativeElement as HTMLElement;
   const selects = () => Array.from(root().querySelectorAll('select'));
-  const deviceSelect = () => selects()[0];
-  const keyboardSelect = () => selects()[1];
+  const languageSelect = () => selects()[0];
+  const deviceSelect = () => selects()[1];
+  const keyboardSelect = () => selects()[2];
   const optionTexts = (s: HTMLSelectElement) =>
     Array.from(s.options).map((o) => o.textContent!.trim());
   const search = () => root().querySelector('input[type=search]') as HTMLInputElement;
@@ -97,11 +99,13 @@ describe('SettingsDialogComponent', () => {
 
   describe('device layout', () => {
     it('lists the built-in layouts, with the selected one chosen', () => {
-      expect(optionTexts(deviceSelect())).toEqual(
-        TestBed.inject(DeviceLayoutService)
-          .entities()
-          .map((d) => d.name),
-      );
+      expect(optionTexts(deviceSelect())).toEqual([
+        'CharaChorder One / CharaChorder Two / CCU - Default',
+        'Master Forge - Default',
+        'CharaChorder One / CharaChorder Two / CCU - Right Hand Only',
+        'CharaChorder One / CharaChorder Two / CCU - Left Hand Only',
+        'CharaChorder Lite - Default',
+      ]);
       expect(deviceSelect().options.length).toBe(5);
       expect(deviceSelect().selectedIndex).toBe(0);
     });
@@ -321,6 +325,52 @@ describe('SettingsDialogComponent', () => {
       toggle().click();
       await settle();
       expect(toggle().textContent!.trim()).toBe('On');
+    });
+  });
+
+  describe('language', () => {
+    it('lists the languages by their own names, with the current one chosen', () => {
+      expect(optionTexts(languageSelect())).toEqual(['English', '繁體中文', '日本語']);
+      expect(languageSelect().selectedIndex).toBe(0);
+    });
+
+    it('switches every text in the dialog and remembers the choice', async () => {
+      await choose(languageSelect(), 2);
+      const ja = MESSAGES.ja;
+      expect(localStorage.getItem('sirius.language')).toBe('ja');
+      expect(root().querySelector('h2')!.textContent).toBe(ja.settings);
+      expect(root().querySelector('[role=dialog]')!.getAttribute('aria-label')).toBe(ja.settings);
+      const labels = Array.from(root().querySelectorAll('.field__label')).map((e) =>
+        e.textContent!.trim(),
+      );
+      expect(labels).toEqual([
+        ja.language,
+        ja.deviceLayout,
+        ja.uploadDeviceLayout,
+        ja.osKeyboardLayout,
+        ja.thumb3Switch,
+      ]);
+      expect(root().querySelector('.field__hint')!.textContent).toBe(ja.uploadHint);
+      expect(search().placeholder).toBe(ja.searchLayouts);
+      expect(toggle().textContent!.trim()).toBe(ja.on);
+      expect(optionTexts(deviceSelect())).toEqual(Object.values(ja.builtInDeviceLayouts));
+    });
+
+    it('lists the built-in device layouts in Traditional Chinese', async () => {
+      await choose(languageSelect(), 1);
+      expect(optionTexts(deviceSelect())[1]).toBe('Master Forge - 預設');
+    });
+
+    it('keeps the name of an uploaded layout whatever the language', async () => {
+      await choose(languageSelect(), 1);
+      await upload('mine.json', JSON.stringify({ layout: layerOf(3) }));
+      expect(optionTexts(deviceSelect())).toContain('mine');
+    });
+
+    it('reports an upload error in the chosen language', async () => {
+      await choose(languageSelect(), 1);
+      await upload('bad.json', '{');
+      expect(error()!.textContent).toBe(MESSAGES['zh-TW'].errorInvalidJson);
     });
   });
 });

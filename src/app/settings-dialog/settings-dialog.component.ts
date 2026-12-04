@@ -8,6 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DeviceLayout } from 'tangent-cc-lib';
+import { LanguageService } from '../i18n/language.service';
+import { LANGUAGES, Language, isLanguage } from '../i18n/languages';
 import { parseDeviceLayoutFile } from '../layout-viewer/device-layout-upload';
 import { DeviceLayoutService } from '../layout-viewer/device-layout.service';
 import { KeyboardLayoutService } from '../layout-viewer/keyboard-layout.service';
@@ -27,6 +30,11 @@ export class SettingsDialogComponent {
   private readonly deviceLayoutService = inject(DeviceLayoutService);
   private readonly keyboardLayoutService = inject(KeyboardLayoutService);
   private readonly viewSettings = inject(ViewSettingsService);
+  private readonly languageService = inject(LanguageService);
+
+  readonly t = this.languageService.messages;
+  readonly languages = LANGUAGES;
+  readonly language = this.languageService.language;
 
   readonly deviceLayouts = this.deviceLayoutService.entities;
   readonly selectedDeviceLayoutId = this.deviceLayoutService.selectedId;
@@ -45,6 +53,17 @@ export class SettingsDialogComponent {
 
   readonly showThumb3Switch = this.viewSettings.showThumb3Switch;
   readonly uploadError = signal<string | null>(null);
+
+  /** Built-in layouts are shown by their translated name; uploaded ones keep their own. */
+  deviceLayoutName(deviceLayout: DeviceLayout): string {
+    return this.t().builtInDeviceLayouts[deviceLayout.id] ?? deviceLayout.name;
+  }
+
+  setLanguage(value: string): void {
+    if (isLanguage(value)) {
+      this.languageService.setLanguage(value as Language);
+    }
+  }
 
   setSelectedDeviceLayoutId(id: string): void {
     this.deviceLayoutService.setSelectedId(id);
@@ -80,10 +99,10 @@ export class SettingsDialogComponent {
     }
     try {
       const text = await file.text();
-      const layout = parseDeviceLayoutFile(file.name, text);
+      const layout = parseDeviceLayoutFile(file.name, text, this.t());
       this.deviceLayoutService.addLayouts([layout]);
     } catch (error) {
-      this.uploadError.set(error instanceof Error ? error.message : 'Failed to read file.');
+      this.uploadError.set(error instanceof Error ? error.message : this.t().errorReadFile);
     } finally {
       input.value = '';
     }

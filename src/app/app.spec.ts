@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { MESSAGES } from './i18n/messages';
+import { setBrowserLanguages } from './testing/browser-language';
 import {
   AccessibilityApi,
   AccessibilityStatus,
@@ -579,5 +581,60 @@ describe('App in the desktop app', () => {
         expect(controls.setInteractive).not.toHaveBeenCalled();
       });
     });
+  });
+});
+
+describe('App language', () => {
+  async function render(browserLanguages: string[]) {
+    delete window.sirius;
+    localStorage.clear();
+    setBrowserLanguages(browserLanguages);
+    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+  afterAll(() => localStorage.clear());
+
+  for (const [tag, language] of [
+    ['en-US', 'en'],
+    ['zh-TW', 'zh-TW'],
+    ['ja-JP', 'ja'],
+  ] as const) {
+    it(`shows the ${language} texts when the browser is ${tag}`, async () => {
+      const m = MESSAGES[language];
+      const el = await render([tag]);
+      expect(el.querySelector('.app__subtitle')!.textContent).toBe(m.appSubtitle);
+      expect(el.querySelector('button[aria-label]')!.getAttribute('aria-label')).toBe(m.settings);
+      expect(el.querySelector('.trial strong')!.textContent).toBe(m.trialStrong);
+      expect(el.querySelector('.trial')!.textContent).toContain(m.trialBody.trim().slice(0, 12));
+      expect(el.querySelector('.trial .btn')!.textContent!.trim()).toBe(m.downloadDesktop);
+      expect(el.querySelector('.keylog summary')!.textContent).toContain(m.keyTester);
+      expect(el.querySelector('.keylog summary')!.textContent).toContain(m.localKeysOnly);
+      expect(el.querySelector('.keylog .empty')!.textContent).toBe(m.pressAnyKey);
+      expect(el.querySelector('.keylog .btn')!.textContent!.trim()).toBe(m.clear);
+      expect(el.querySelector('[role=group]')!.getAttribute('aria-label')).toBe(m.layer);
+      expect(el.querySelector('[role=group] button')!.getAttribute('title')).toBe(m.layerTitle(1));
+    });
+  }
+
+  it('shows names, not library ids, in the key tooltips', async () => {
+    const el = await render(['ja-JP']);
+    const titles = Array.from(el.querySelectorAll('svg title')).map((t) => t.textContent!);
+    expect(titles.length).toBeGreaterThan(0);
+    expect(titles.filter((t) => t.startsWith('key-label.'))).toEqual([]);
+    expect(titles.some((t) => t.startsWith(MESSAGES.ja.tooltipCharacter('')))).toBeTrue();
+  });
+
+  it('follows a language chosen earlier over the browser language', async () => {
+    localStorage.setItem('sirius.language', 'zh-TW');
+    delete window.sirius;
+    setBrowserLanguages(['ja-JP']);
+    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.app__subtitle').textContent).toBe(
+      MESSAGES['zh-TW'].appSubtitle,
+    );
   });
 });

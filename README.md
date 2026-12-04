@@ -1,5 +1,7 @@
 # Sirius
 
+English | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+
 [![CI](https://github.com/andy23512/sirius/actions/workflows/ci.yml/badge.svg)](https://github.com/andy23512/sirius/actions/workflows/ci.yml)
 [![Web trial](https://github.com/andy23512/sirius/actions/workflows/pages.yml/badge.svg)](https://andy23512.github.io/sirius/)
 [![Live demo](https://img.shields.io/badge/demo-andy23512.github.io%2Fsirius-5aa0ff)](https://andy23512.github.io/sirius/)
@@ -16,7 +18,8 @@ the tab is focused; the [desktop app](https://github.com/andy23512/sirius/releas
 adds global key capture (any app, any window).
 
 A cross-platform desktop key tester for CharaChorder 3D devices, built with
-**Angular 20** + **Electron**. It has two parts:
+**Angular 20** + **Electron**. The UI is available in English, Traditional Chinese
+and Japanese. It has two parts:
 
 > The screenshot is generated with `npm run screenshot`
 > ([tools/screenshot.cjs](tools/screenshot.cjs)).
@@ -36,6 +39,27 @@ it captures keys from any application; in a plain browser (including the
 [web trial](https://andy23512.github.io/sirius/)) it falls back to DOM key events
 (this tab only, while focused) — enough to try the live highlighting, but not a
 substitute for the desktop app's global capture.
+
+## Language
+
+The UI is available in English, Traditional Chinese (zh-TW) and Japanese. It
+follows the browser's language (the OS language in the desktop app) by default:
+`ja*` → Japanese, `zh*` → Traditional Chinese, and English or anything else →
+English. Simplified Chinese is not offered, so `zh-CN`, `zh-SG` and `zh-Hans`
+fall back to English. The language select at the top of **Settings** changes it;
+the choice is kept in `localStorage` and the tray menu follows it.
+
+The texts live in `src/app/i18n/`: `languages.ts` (detection),
+`messages/{en,zh-TW,ja}.ts` (the message tables; the `Messages` interface in
+`messages.ts` makes every language provide every text) and `key-labels/` (the
+names of keys and actions, shown as tooltips, keyed by tangent-cc-lib's
+`key-label.*` ids). `LanguageService` holds the current language as a signal and
+keeps `<html lang>` and the title in step. The tray menu is built by the Electron
+main process, which cannot import the Angular bundle, so its few texts are in
+`electron/i18n.js`; the renderer reports its language over the `language-set`
+IPC (`window.sirius.language`), and until then the main process uses
+`app.getLocale()`. Product names (Sirius, CharaChorder, Master Forge) stay in their
+original form.
 
 ## Desktop window modes
 
@@ -167,12 +191,20 @@ built-in device layouts, all OS keyboard layouts, the action table, and the
 code→character mapping. The SVG rendering (`src/app/layout-viewer/`) is ported
 from the Alnitak project's Layout Viewer.
 
-- **Select device layout** — dropdown of built-ins (`cc1-cc2-default`,
-  `m4g-default`, `cclite-default`, …) plus any uploaded layouts.
+- **Select device layout** — dropdown of the built-ins (CharaChorder One / Two /
+  CCU, Master Forge, CharaChorder Lite, and the single-hand layouts; named in the
+  current language) plus any uploaded layouts.
 - **Upload device layout** — accepts a CharaChorder backup
   (`{ history: [[ { type:'layout', device, layout } ]] }`) or a bare
   `{ layout: [...] }`; stored in `localStorage`.
 - **Select OS layout** — 220+ keyboard layouts with search; defaults to `US`.
+  The layout names are not translated.
+
+Hovering a key shows its name as a native tooltip (a character, a dead key, an
+action code, or a key name such as Backspace), in the current language. The key
+names come from `src/app/i18n/key-labels/` and are looked up from the
+`key-label.*` ids that tangent-cc-lib puts in each label's `title`; an id with no
+entry is shown as is.
 
 Icon labels (Backspace, arrows, ⌘, mouse, counters, …) are rendered with the
 **Material Symbols Rounded** font using its ligatures (`font-feature-settings:
@@ -211,6 +243,15 @@ via GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)). The
 `ChromeHeadlessNoSandbox` launcher (in `karma.conf.js`) adds `--no-sandbox` so the
 tests run on CI runners.
 
+The tests must not depend on the language of the machine running them: a global
+hook in `src/app/testing/pin-language.spec.ts` pins `navigator.languages` to
+`en-US` before every spec, and a spec that needs another language overrides it
+with `setBrowserLanguages()` (`src/app/testing/browser-language.ts`). The i18n
+specs (`src/app/i18n/*.spec.ts`) check language detection, that every language has
+every text and none is empty, that every built-in device layout and every key
+label the library can produce has a name, and that Traditional Chinese contains no
+Simplified-only characters.
+
 The live-highlighting logic is covered by unit tests:
 
 - `src/app/layout-viewer/code-to-positions.spec.ts` — the pure mapping functions
@@ -237,6 +278,7 @@ capture itself and the Electron window behaviours — see the limitations above.
   `window.sirius.onKey(cb)` bridge (context isolation on, node integration off).
 - **Renderer** (`src/app/`) — an Angular app that subscribes to the bridge and
   shows a live event log.
+- **i18n** (`src/app/i18n/`, `electron/i18n.js`) — see [Language](#language).
 
 ## Prerequisites
 

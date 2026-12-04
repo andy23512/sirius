@@ -1,16 +1,16 @@
 <div class="app" [class.app--passthrough]="passthrough()">
   <header class="app__header">
     <div class="app__titlearea">
-      <h1>Sirius</h1>
-      <p class="app__subtitle">CharaChorder 3D layout viewer &amp; key tester</p>
+      <h1>{{ t().appTitle }}</h1>
+      <p class="app__subtitle">{{ t().appSubtitle }}</p>
     </div>
     <div class="app__actions">
       <button
         type="button"
         class="tool-btn"
         (click)="openSettings()"
-        title="Settings"
-        aria-label="Settings"
+        [title]="t().settings"
+        [attr.aria-label]="t().settings"
       >
         <span class="material-symbol">settings</span>
       </button>
@@ -20,8 +20,8 @@
           class="tool-btn"
           [class.tool-btn--active]="alwaysOnTop()"
           (click)="togglePin()"
-          title="Pin to front (always on top)"
-          aria-label="Pin to front"
+          [title]="t().pinTitle"
+          [attr.aria-label]="t().pin"
         >
           <span class="material-symbol">push_pin</span>
         </button>
@@ -31,8 +31,8 @@
           [class.tool-btn--active]="passthrough()"
           (click)="togglePassthrough()"
           [disabled]="framed()"
-          title="Passthrough overlay (transparent, click-through — ⌘⇧O to exit). Needs frameless window."
-          aria-label="Passthrough overlay"
+          [title]="t().passthroughTitle"
+          [attr.aria-label]="t().passthrough"
         >
           <span class="material-symbol">visibility</span>
         </button>
@@ -41,10 +41,8 @@
           class="tool-btn"
           [class.tool-btn--active]="framed()"
           (click)="toggleFramed()"
-          [title]="
-            framed() ? 'Switch to frameless overlay window' : 'Restore the normal window frame'
-          "
-          aria-label="Toggle window frame"
+          [title]="framed() ? t().switchToFrameless : t().restoreFrame"
+          [attr.aria-label]="t().toggleFrame"
         >
           <span class="material-symbol">web_asset</span>
         </button>
@@ -55,8 +53,8 @@
           type="button"
           class="tool-btn"
           (click)="minimize()"
-          title="Minimize"
-          aria-label="Minimize"
+          [title]="t().minimize"
+          [attr.aria-label]="t().minimize"
         >
           <span class="material-symbol">remove</span>
         </button>
@@ -64,8 +62,8 @@
           type="button"
           class="tool-btn tool-btn--close"
           (click)="close()"
-          title="Close"
-          aria-label="Close"
+          [title]="t().close"
+          [attr.aria-label]="t().close"
         >
           <span class="material-symbol">close</span>
         </button>
@@ -76,9 +74,8 @@
   @if (!connected()) {
     <div class="banner banner--warn trial">
       <span>
-        <strong>Browser trial</strong> — key capture only works in this tab while it's focused, and
-        can't see keys pressed in other apps or windows. Download the desktop app for global key
-        capture.
+        <strong>{{ t().trialStrong }}</strong
+        >{{ t().trialBody }}
       </span>
       <a
         class="btn"
@@ -86,7 +83,7 @@
         target="_blank"
         rel="noopener"
       >
-        Download desktop app
+        {{ t().downloadDesktop }}
       </a>
     </div>
   }
@@ -94,11 +91,13 @@
   @if (accessibilityBlocking()) {
     <div class="banner banner--error a11y">
       <span>
-        Sirius needs macOS <strong>Accessibility</strong> permission to capture keys from other
-        apps. Enable Sirius under <em>System Settings → Privacy &amp; Security → Accessibility</em>,
-        then restart the app.
+        {{ t().accessibilityIntro }}<strong>{{ t().accessibilityStrong }}</strong
+        >{{ t().accessibilityMiddle }}<em>{{ t().accessibilityPath }}</em
+        >{{ t().accessibilityOutro }}
       </span>
-      <button type="button" class="btn" (click)="openAccessibilitySettings()">Open Settings</button>
+      <button type="button" class="btn" (click)="openAccessibilitySettings()">
+        {{ t().openSettings }}
+      </button>
     </div>
   }
 
@@ -106,19 +105,19 @@
 
   <details class="keylog">
     <summary>
-      Key tester
+      {{ t().keyTester }}
       <span class="keylog__count">({{ events().length }})</span>
       @if (!connected()) {
-        <span class="keylog__count keylog__count--off">— local keys only</span>
+        <span class="keylog__count keylog__count--off">{{ t().localKeysOnly }}</span>
       }
     </summary>
     <div class="keylog__toolbar">
       <button type="button" class="btn" (click)="clear()" [disabled]="events().length === 0">
-        Clear
+        {{ t().clear }}
       </button>
     </div>
     @if (events().length === 0) {
-      <p class="empty">Press any key…</p>
+      <p class="empty">{{ t().pressAnyKey }}</p>
     } @else {
       <ul class="log">
         @for (event of events(); track $index) {
@@ -144,8 +143,8 @@
         (pointermove)="onDrag($event)"
         (pointerup)="endDrag($event)"
         (pointercancel)="endDrag($event)"
-        title="Drag to move the overlay"
-        aria-label="Drag to move"
+        [title]="t().dragTitle"
+        [attr.aria-label]="t().dragLabel"
       >
         <span class="material-symbol">open_with</span>
       </button>
@@ -153,8 +152,8 @@
         type="button"
         class="overlay-btn"
         (click)="togglePassthrough()"
-        title="Exit passthrough (⌘⇧O)"
-        aria-label="Exit passthrough"
+        [title]="t().exitPassthroughTitle"
+        [attr.aria-label]="t().exitPassthroughLabel"
       >
         <span class="material-symbol">visibility_off</span>
       </button>

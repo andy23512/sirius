@@ -14,6 +14,7 @@ import {
   OS_2_ALT_KEY_LABEL_MAP,
   OS_2_META_KEY_LABEL_MAP,
 } from 'tangent-cc-lib';
+import { DEFAULT_MESSAGES, Messages, translateKeyLabel } from '../i18n/messages';
 
 /** Map a 0-based layer index to the Layer enum value. */
 function layerFromIndex(layerIndex: number): Layer {
@@ -31,13 +32,14 @@ function layerFromIndex(layerIndex: number): Layer {
 
 /**
  * Build the position-code -> KeyLabel[] map from a device layout and the
- * selected OS keyboard layout. Ported from Alnitak's LayoutViewerPage; the i18n
- * lookups are replaced with plain English titles (used as SVG tooltips).
+ * selected OS keyboard layout. Ported from Alnitak's LayoutViewerPage. The titles
+ * (used as SVG tooltips) are written in the language of `messages`.
  */
 export function buildKeyLabelMap(
   deviceLayout: DeviceLayout | null,
   keyboardLayout: KeyboardLayout | null,
   operatingSystem: OperatingSystemName | undefined,
+  messages: Messages = DEFAULT_MESSAGES,
 ): Record<number, KeyLabel[]> | null {
   if (!deviceLayout || !keyboardLayout) {
     return null;
@@ -62,7 +64,7 @@ export function buildKeyLabelMap(
               {
                 type: KeyLabelType.String,
                 c: output.value,
-                title: characterTitle(output.value, isDeadKey),
+                title: characterTitle(messages, output.value, isDeadKey),
                 layer,
                 shiftKey: false,
                 altGraphKey: false,
@@ -71,7 +73,7 @@ export function buildKeyLabelMap(
               {
                 type: KeyLabelType.String,
                 c: output.value,
-                title: characterTitle(output.value, isDeadKey),
+                title: characterTitle(messages, output.value, isDeadKey),
                 layer,
                 shiftKey: true,
                 altGraphKey: false,
@@ -86,7 +88,7 @@ export function buildKeyLabelMap(
               {
                 type: KeyLabelType.String,
                 c: output.value,
-                title: characterTitle(output.value, isDeadKey),
+                title: characterTitle(messages, output.value, isDeadKey),
                 layer,
                 shiftKey: false,
                 altGraphKey: true,
@@ -95,7 +97,7 @@ export function buildKeyLabelMap(
               {
                 type: KeyLabelType.String,
                 c: output.value,
-                title: characterTitle(output.value, isDeadKey),
+                title: characterTitle(messages, output.value, isDeadKey),
                 layer,
                 shiftKey: true,
                 altGraphKey: true,
@@ -110,7 +112,7 @@ export function buildKeyLabelMap(
             keyLabels.push({
               type: KeyLabelType.String,
               c: output.value,
-              title: characterTitle(output.value, isDeadKey),
+              title: characterTitle(messages, output.value, isDeadKey),
               layer,
               shiftKey: false,
               altGraphKey: false,
@@ -123,7 +125,7 @@ export function buildKeyLabelMap(
             keyLabels.push({
               type: KeyLabelType.String,
               c: output.value,
-              title: characterTitle(output.value, isDeadKey),
+              title: characterTitle(messages, output.value, isDeadKey),
               layer,
               shiftKey: true,
               altGraphKey: false,
@@ -136,7 +138,7 @@ export function buildKeyLabelMap(
             keyLabels.push({
               type: KeyLabelType.String,
               c: output.value,
-              title: characterTitle(output.value, isDeadKey),
+              title: characterTitle(messages, output.value, isDeadKey),
               layer,
               shiftKey: false,
               altGraphKey: true,
@@ -149,7 +151,7 @@ export function buildKeyLabelMap(
             keyLabels.push({
               type: KeyLabelType.String,
               c: output.value,
-              title: characterTitle(output.value, isDeadKey),
+              title: characterTitle(messages, output.value, isDeadKey),
               layer,
               shiftKey: true,
               altGraphKey: true,
@@ -177,6 +179,7 @@ export function buildKeyLabelMap(
         if (rawKeyLabel) {
           keyLabels.push({
             ...rawKeyLabel,
+            title: translateKeyLabel(messages, rawKeyLabel.title),
             layer,
             shiftKey: false,
             altGraphKey: false,
@@ -187,6 +190,7 @@ export function buildKeyLabelMap(
         if (rawKeyLabel) {
           keyLabels.push({
             ...rawKeyLabel,
+            title: translateKeyLabel(messages, rawKeyLabel.title),
             layer,
             shiftKey: false,
             altGraphKey: false,
@@ -196,7 +200,7 @@ export function buildKeyLabelMap(
         keyLabels.push({
           type: KeyLabelType.String,
           c: action.character,
-          title: `Windows Alt code: ${action.character}`,
+          title: messages.tooltipWindowsAltCode(action.character),
           layer,
           shiftKey: false,
           altGraphKey: false,
@@ -206,7 +210,7 @@ export function buildKeyLabelMap(
         keyLabels.push({
           type: KeyLabelType.ActionCode,
           c: actionCodeId,
-          title: `Action code ${actionCodeId}`,
+          title: messages.tooltipActionCode(actionCodeId),
           layer,
           shiftKey: false,
           altGraphKey: false,
@@ -218,8 +222,8 @@ export function buildKeyLabelMap(
   return keyLabelMap;
 }
 
-function characterTitle(value: string, isDeadKey: boolean): string {
-  return isDeadKey ? `Dead key: ${value}` : `Character: ${value}`;
+function characterTitle(messages: Messages, value: string, isDeadKey: boolean): string {
+  return isDeadKey ? messages.tooltipDeadKey(value) : messages.tooltipCharacter(value);
 }
 
 /**

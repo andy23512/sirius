@@ -1,3 +1,4 @@
+import { MESSAGES } from '../i18n/messages';
 import { parseDeviceLayoutFile } from './device-layout-upload';
 
 const layer = (n = 90, fill: unknown = 0) => new Array(n).fill(fill);
@@ -193,5 +194,42 @@ describe('parseDeviceLayoutFile', () => {
       const text = JSON.stringify({ history: 'x', layout: layers() });
       expect(plain(parseDeviceLayoutFile('b.json', text).layout)).toEqual(layers());
     });
+  });
+});
+
+describe('parseDeviceLayoutFile error messages', () => {
+  const message = (text: string, language: 'en' | 'zh-TW' | 'ja') => {
+    try {
+      parseDeviceLayoutFile('a.json', text, MESSAGES[language]);
+    } catch (error) {
+      return (error as Error).message;
+    }
+    return null;
+  };
+
+  for (const language of ['en', 'zh-TW', 'ja'] as const) {
+    describe(language, () => {
+      const m = MESSAGES[language];
+      it('reports invalid JSON', () => expect(message('{', language)).toBe(m.errorInvalidJson));
+      it('reports a file without a layout', () => {
+        expect(message('{}', language)).toBe(m.errorNoLayout);
+        expect(message('5', language)).toBe(m.errorNoLayout);
+      });
+      it('reports the number of layers', () => {
+        expect(message(JSON.stringify({ layout: layers(2) }), language)).toBe(m.errorLayerCount(2));
+      });
+      it('reports a layer of the wrong shape', () => {
+        expect(message(JSON.stringify({ layout: layers(3, 5) }), language)).toBe(m.errorLayerShape);
+      });
+    });
+  }
+
+  it('names a layout without a file name in the chosen language', () => {
+    const layout = parseDeviceLayoutFile(
+      '.json',
+      JSON.stringify({ layout: layers() }),
+      MESSAGES.ja,
+    );
+    expect(layout.name).toBe(MESSAGES.ja.uploadedLayout);
   });
 });

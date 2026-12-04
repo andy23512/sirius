@@ -51,6 +51,11 @@ export interface AccessibilityApi {
   onStatus(callback: (status: AccessibilityStatus) => void): () => void;
 }
 
+/** Lets the renderer tell the Electron main process which language the UI uses. */
+export interface LanguageApi {
+  set(language: string): void;
+}
+
 /** API exposed on `window.sirius` by the Electron preload script. */
 export interface SiriusApi {
   /**
@@ -62,6 +67,8 @@ export interface SiriusApi {
   windowControls?: WindowControls;
   /** Accessibility-permission helpers. Present only under Electron. */
   accessibility?: AccessibilityApi;
+  /** Language sync for the tray menu. Present only under Electron. */
+  language?: LanguageApi;
 }
 
 declare global {

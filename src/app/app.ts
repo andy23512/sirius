@@ -11,6 +11,7 @@ import {
 import { AccessibilityService } from './accessibility.service';
 import { GlobalKeyEvent } from './global-key';
 import { GlobalKeyService } from './global-key.service';
+import { LanguageService } from './i18n/language.service';
 import { LayoutViewerComponent } from './layout-viewer/layout-viewer.component';
 import { SettingsDialogComponent } from './settings-dialog/settings-dialog.component';
 import { WindowService } from './window.service';
@@ -25,6 +26,9 @@ export class App {
   private readonly globalKeyService = inject(GlobalKeyService);
   private readonly windowService = inject(WindowService);
   private readonly accessibilityService = inject(AccessibilityService);
+
+  /** The texts of the current UI language. */
+  protected readonly t = inject(LanguageService).messages;
 
   protected readonly connected = this.globalKeyService.connected;
   protected readonly events = this.globalKeyService.events;

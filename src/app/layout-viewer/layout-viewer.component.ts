@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { HighlightKeyCombination, Layer } from 'tangent-cc-lib';
 import { GlobalKeyService } from '../global-key.service';
+import { LanguageService } from '../i18n/language.service';
 import {
   buildCodeToLayers,
   buildCodeToPositions,
@@ -52,6 +53,9 @@ export class LayoutViewerComponent {
   // Layer / modifier state. shiftManual/altGraphManual are the toggle buttons;
   // the effective shiftKey/altGraphKey also follow the live held modifiers, so
   // holding Shift on the device switches the view to the Shift variant.
+  /** The texts of the current UI language. */
+  protected readonly t = inject(LanguageService).messages;
+
   readonly currentLayer = signal<Layer>(Layer.Primary);
   private readonly shiftManual = signal(false);
   private readonly altGraphManual = signal(false);
@@ -67,7 +71,7 @@ export class LayoutViewerComponent {
   );
 
   readonly keyLabelMap = computed(() =>
-    buildKeyLabelMap(this.deviceLayout(), this.keyboardLayout(), this.operatingSystem),
+    buildKeyLabelMap(this.deviceLayout(), this.keyboardLayout(), this.operatingSystem, this.t()),
   );
 
   readonly highlightKeyCombination = computed<HighlightKeyCombination>(() => ({

@@ -12,6 +12,7 @@ import {
   M4G_DEFAULT_DEVICE_LAYOUT,
   OperatingSystemName,
 } from 'tangent-cc-lib';
+import { MESSAGES } from '../i18n/messages';
 import { buildKeyLabelMap, getHighlightPositionCodes } from './key-label-map';
 
 function wsk(keyCode: string, withShift: boolean): number {
@@ -260,7 +261,7 @@ describe('buildKeyLabelMap', () => {
       );
       expect(
         labelsAt0(nonWsk('MetaRight'), KEYBOARD, 'macOS' as OperatingSystemName)[0].title,
-      ).toBe('key-label.apple-meta-right');
+      ).toBe('Command [Windows / Super] (right)');
     });
 
     it('draws the Alt key as Option on Apple systems', () => {
@@ -405,5 +406,34 @@ describe('getHighlightPositionCodes', () => {
         false,
       ),
     ).toEqual([33]);
+  });
+});
+
+describe('buildKeyLabelMap tooltips', () => {
+  const titleAt0 = (code: number, language: 'en' | 'zh-TW' | 'ja', keyboard = KEYBOARD) =>
+    buildKeyLabelMap(layoutWith(code, 0, 0), keyboard, undefined, MESSAGES[language])![0][0].title;
+
+  it('describes a character in the chosen language', () => {
+    expect(titleAt0(wsk('KeyA', false), 'en')).toBe('Character: a');
+    expect(titleAt0(wsk('KeyA', false), 'zh-TW')).toBe('字元：a');
+    expect(titleAt0(wsk('KeyA', false), 'ja')).toBe('文字：a');
+  });
+
+  it('describes a dead key in the chosen language', () => {
+    expect(titleAt0(wsk('KeyD', false), 'en')).toBe('Dead key: `');
+    expect(titleAt0(wsk('KeyD', false), 'zh-TW')).toBe('死鍵：`');
+    expect(titleAt0(wsk('KeyD', false), 'ja')).toBe('デッドキー：`');
+  });
+
+  it('names a key such as Backspace instead of showing its library id', () => {
+    const id = nonWsk('Backspace');
+    expect(titleAt0(id, 'en')).toBe(MESSAGES.en.keyLabels['backspace']);
+    expect(titleAt0(id, 'zh-TW')).toBe(MESSAGES['zh-TW'].keyLabels['backspace']);
+    expect(titleAt0(id, 'ja')).toBe(MESSAGES.ja.keyLabels['backspace']);
+    expect(titleAt0(id, 'en')).not.toContain('key-label.');
+  });
+
+  it('defaults to English when no language is given', () => {
+    expect(labelsAt0(wsk('KeyA', false))[0].title).toBe('Character: a');
   });
 });

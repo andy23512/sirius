@@ -16,6 +16,12 @@ const {
   screen,
 } = require('electron');
 const { uIOhook, UiohookKey } = require('uiohook-napi');
+const { MESSAGES, detectLanguage, isLanguage } = require('./i18n');
+
+// Language of the tray menu: the OS language (read once the app is ready, as
+// app.getLocale() is only reliable then) until the renderer reports the one the
+// user picked in Settings.
+let language = 'en';
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -395,32 +401,33 @@ function openSettingsFromTray() {
 }
 
 function buildTrayMenu() {
+  const t = MESSAGES[language];
   return Menu.buildFromTemplate([
     { label: 'Sirius', enabled: false },
     { type: 'separator' },
-    { label: 'Settings…', click: openSettingsFromTray },
+    { label: t.settings, click: openSettingsFromTray },
     {
-      label: 'Pin to front',
+      label: t.pin,
       type: 'checkbox',
       checked: windowState.alwaysOnTop,
       click: () => applyAlwaysOnTop(!windowState.alwaysOnTop),
     },
     {
-      label: 'Passthrough overlay',
+      label: t.passthrough,
       type: 'checkbox',
       checked: windowState.passthrough,
       enabled: !windowState.framed,
       click: () => applyPassthrough(!windowState.passthrough),
     },
     {
-      label: 'Window frame',
+      label: t.windowFrame,
       type: 'checkbox',
       checked: windowState.framed,
       click: () => applyFramed(!windowState.framed),
     },
     { type: 'separator' },
-    { label: 'Show window', click: showWindow },
-    { label: 'Quit Sirius', role: 'quit' },
+    { label: t.showWindow, click: showWindow },
+    { label: t.quit, role: 'quit' },
   ]);
 }
 
@@ -505,12 +512,19 @@ ipcMain.on('window-move-by', (_e, dx, dy) => {
     mainWindow.setPosition(Math.round(x + dx), Math.round(y + dy));
   }
 });
+ipcMain.on('language-set', (_e, next) => {
+  if (isLanguage(next) && next !== language) {
+    language = next;
+    updateTrayMenu();
+  }
+});
 ipcMain.on('window-minimize', () => mainWindow?.minimize());
 ipcMain.on('window-close', () => mainWindow?.close());
 ipcMain.handle('accessibility-get-status', () => accessibilityStatus());
 ipcMain.on('accessibility-open-settings', () => openAccessibilitySettings());
 
 app.whenReady().then(() => {
+  language = detectLanguage(app.getLocale());
   // Restore persisted window state (bounds + framed + pin). passthrough is never
   // restored.
   persisted = loadPersisted();

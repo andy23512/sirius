@@ -2,14 +2,14 @@
      doesn't shift position when toggling passthrough. -->
 <section class="toolbar" [style.visibility]="overlay() ? 'hidden' : 'visible'">
   <!-- Layer selector -->
-  <div class="toggle-group" role="group" aria-label="Layer">
+  <div class="toggle-group" role="group" [attr.aria-label]="t().layer">
     @for (layer of layers(); track layer) {
       <button
         type="button"
         class="toggle"
         [class.toggle--active]="currentLayer() === layer"
         (click)="setLayer(layer)"
-        [title]="'Layer ' + layer"
+        [title]="t().layerTitle(layer)"
       >
         {{ profilePrefix() }}{{ layer }}
       </button>
@@ -17,7 +17,7 @@
   </div>
 
   <!-- Modifier toggles -->
-  <div class="toggle-group" role="group" aria-label="Modifiers">
+  <div class="toggle-group" role="group" [attr.aria-label]="t().modifiers">
     <button
       type="button"
       class="toggle"
@@ -49,10 +49,10 @@
     @if (hasDeadKey() && !overlay()) {
       <div class="legend">
         <span class="legend__swatch"></span>
-        Dead key
+        {{ t().deadKeyLegend }}
       </div>
     }
   </section>
 } @else if (!overlay()) {
-  <p class="empty">Select a device layout and an OS layout in settings.</p>
+  <p class="empty">{{ t().selectLayoutsHint }}</p>
 }
