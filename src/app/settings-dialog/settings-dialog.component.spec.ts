@@ -62,8 +62,17 @@ describe('SettingsDialogComponent', () => {
     const data = new DataTransfer();
     data.items.add(new File([text], name, { type: 'application/json' }));
     fileInput().files = data.files;
+    const service = TestBed.inject(DeviceLayoutService);
+    const before = service.entities().length;
     fileInput().dispatchEvent(new Event('change'));
-    await flush();
+    // Reading the file is asynchronous and how long it takes depends on the
+    // machine, so wait for the outcome (a new layout or an error) rather than for
+    // a fixed time. Give up after a second so a no-op still ends.
+    for (let i = 0; i < 50; i += 1) {
+      await flush();
+      fixture.detectChanges();
+      if (service.entities().length !== before || error()) break;
+    }
     await settle();
   }
 
