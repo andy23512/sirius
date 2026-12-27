@@ -79,6 +79,7 @@ CharaChorder の中核データには [`tangent-cc-lib`](https://www.npmjs.com/p
 - **デバイスレイアウトの選択** — 内蔵のレイアウト（CharaChorder One / Two / CCU、Master Forge、CharaChorder Lite、片手用のもの）と、アップロードしたレイアウトです。内蔵レイアウトの名前は現在の言語で表示され、製品名は原文のままです。
 - **デバイスレイアウトのアップロード** — CharaChorder のバックアップ（`{ history: [[ { type:'layout', device, layout } ]] }`）か、レイアウトだけの `{ layout: [...] }` を受け付けます。`localStorage` に保存されます。エラーメッセージは現在の言語で表示されます。
 - **OS レイアウトの選択** — 220 以上のキーボードレイアウトを検索でき、既定は `US` です。レイアウト名は翻訳されません。
+- **現在の OS のレイアウトを使う** — Electron では、OS が使っているレイアウトを（[`native-keymap`](https://www.npmjs.com/package/native-keymap) 経由で）読み取り、選択中のものと違う場合は、設定ダイアログにそれを適用するボタンが出ます。自動では適用されません。判定は慎重で、確信が持てないときはボタンを出しません。Windows は KLID、Linux は有効な XKB のレイアウト／バリアントで照合します。macOS は US/ABC、Dvorak（左手用／右手用を含む）、Colemak だけを認識し、注音などの入力方式は検出されません。ブラウザだけのウェブ体験版では使えません。
 
 キーにマウスを重ねると、そのキーの名前（文字、デッドキー、操作コード、あるいは「Backspace」「Space（左）」のようなキー名）がネイティブのツールチップで表示されます。これも現在の言語で表示されます。
 

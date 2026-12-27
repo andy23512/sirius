@@ -199,6 +199,14 @@ from the Alnitak project's Layout Viewer.
   `{ layout: [...] }`; stored in `localStorage`.
 - **Select OS layout** — 220+ keyboard layouts with search; defaults to `US`.
   The layout names are not translated.
+- **Use the current OS layout** — in Electron, Sirius reads the layout the OS is
+  using (via [`native-keymap`](https://www.npmjs.com/package/native-keymap)) and,
+  when it differs from your selection, the settings dialog offers a button to
+  apply it. It is never applied automatically. Matching is conservative and
+  leaves the button out when unsure: Windows matches the layout's KLID, Linux
+  matches the active XKB layout/variant, and macOS only recognizes US/ABC,
+  Dvorak (incl. left/right-hand) and Colemak — input methods such as Bopomofo
+  are not detected. Not available in the browser-only web trial.
 
 Hovering a key shows its name as a native tooltip (a character, a dead key, an
 action code, or a key name such as Backspace), in the current language. The key
@@ -283,6 +291,11 @@ capture itself and the Electron window behaviours — see the limitations above.
 ## Prerequisites
 
 - Node.js 24 (tested on v24.8.0)
+- `native-keymap` is a native module: `npm install` rebuilds it for Electron
+  (the `postinstall` script runs `electron-rebuild --only native-keymap`), so
+  you need a C/C++ toolchain. On **Linux** also install the X11 headers, e.g.
+  `sudo apt-get install libx11-dev libxkbfile-dev`. (`uiohook-napi` ships
+  prebuilt binaries and is not rebuilt.)
 - On **macOS**, global capture requires granting the app **Accessibility** (and
   **Input Monitoring**) permission — see below.
 

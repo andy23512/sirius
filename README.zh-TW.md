@@ -79,6 +79,7 @@ Electron 主程序會把每個 uiohook keycode 對應到 DOM `code` 字串（`Ke
 - **選擇裝置佈局** — 內建佈局（CharaChorder One / Two / CCU、Master Forge、CharaChorder Lite，以及單手版本）加上上傳的佈局。內建佈局以目前語言顯示名稱，產品名稱保持原文。
 - **上傳裝置佈局** — 接受 CharaChorder 備份檔（`{ history: [[ { type:'layout', device, layout } ]] }`）或單純的 `{ layout: [...] }`；存放在 `localStorage`。錯誤訊息會以目前的語言顯示。
 - **選擇作業系統佈局** — 220 多種鍵盤佈局，可搜尋；預設為 `US`。佈局名稱不翻譯。
+- **套用目前作業系統的佈局** — 在 Electron 中，會讀取作業系統正在使用的佈局（透過 [`native-keymap`](https://www.npmjs.com/package/native-keymap)），與目前選擇不同時，設定對話框會出現套用它的按鈕；不會自動套用。比對採保守策略，沒把握時就不顯示按鈕：Windows 以 KLID 比對，Linux 以目前啟用的 XKB 佈局／變體比對，macOS 只認得 US/ABC、Dvorak（含左手／右手）與 Colemak，注音等輸入法不會被偵測。僅瀏覽器的網頁試用版無法使用。
 
 滑鼠移到按鍵上時，會以原生提示顯示它的名稱（字元、死鍵、操作代碼，或「退格鍵」「空白鍵（左）」這類按鍵名稱），同樣依目前的語言顯示。
 
