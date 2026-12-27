@@ -14,6 +14,7 @@
   "homepage": "https://github.com/andy23512/sirius#readme",
   "main": "electron/main.js",
   "scripts": {
+    "postinstall": "electron-builder install-app-deps",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
@@ -60,6 +61,7 @@
     ],
     "asarUnpack": [
       "node_modules/uiohook-napi/**/*",
+      "node_modules/native-keymap/**/*",
       "node_modules/node-gyp-build/**/*"
     ],
     "afterSign": "build/notarize.cjs",
@@ -80,6 +82,7 @@
     }
   },
   "dependencies": {
+    "native-keymap": "^3.5.0",
     "uiohook-napi": "^1.5.5"
   },
   "devDependencies": {

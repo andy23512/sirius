@@ -41,6 +41,7 @@ export const zhTW: Omit<Messages, 'keyLabels'> = {
   searchLayouts: '搜尋佈局…',
   openLayoutReference: '開啟佈局參考資料',
   resetToUs: '重設為 US',
+  useDetectedLayout: '套用目前作業系統的佈局',
   thumb3Switch: '第三拇指開關（CharaChorder 3D）',
   on: '開',
   off: '關',

@@ -92,6 +92,11 @@
           <span class="material-symbol">restart_alt</span>
         </button>
       </div>
+      @if (detectedKeyboardLayout(); as detected) {
+        <button type="button" class="toggle" (click)="useDetectedKeyboardLayout()">
+          {{ t().useDetectedLayout }}: {{ detected.name }}
+        </button>
+      }
     </div>
 
     <!-- Display options -->

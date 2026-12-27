@@ -41,6 +41,10 @@ export class SettingsDialogComponent {
 
   readonly keyboardLayouts = this.keyboardLayoutService.entities;
   readonly selectedKeyboardLayoutId = this.keyboardLayoutService.selectedId;
+  readonly detectedKeyboardLayout = computed(() => {
+    const detected = this.keyboardLayoutService.detectedEntity();
+    return detected && detected.id !== this.selectedKeyboardLayoutId() ? detected : null;
+  });
   readonly keyboardLayout = this.keyboardLayoutService.selectedEntity;
   readonly keyboardLayoutSearchQuery = signal('');
   readonly filteredKeyboardLayouts = computed(() => {
@@ -71,6 +75,10 @@ export class SettingsDialogComponent {
 
   setSelectedKeyboardLayoutId(id: string): void {
     this.keyboardLayoutService.setSelectedId(id);
+  }
+
+  useDetectedKeyboardLayout(): void {
+    this.keyboardLayoutService.useDetected();
   }
 
   resetKeyboardLayout(): void {

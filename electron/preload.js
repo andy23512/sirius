@@ -48,6 +48,16 @@ contextBridge.exposeInMainWorld('sirius', {
     set: (language) => ipcRenderer.send('language-set', language),
   },
 
+  /** The OS's current keyboard layout (via native-keymap). */
+  keyboardLayout: {
+    get: () => ipcRenderer.invoke('keyboard-layout-get'),
+    onChange(callback) {
+      const listener = () => callback();
+      ipcRenderer.on('keyboard-layout-changed', listener);
+      return () => ipcRenderer.removeListener('keyboard-layout-changed', listener);
+    },
+  },
+
   /** macOS Accessibility permission (needed for global key capture). */
   accessibility: {
     getStatus: () => ipcRenderer.invoke('accessibility-get-status'),

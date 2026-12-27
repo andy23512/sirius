@@ -16,6 +16,15 @@ const {
   screen,
 } = require('electron');
 const { uIOhook, UiohookKey } = require('uiohook-napi');
+
+// Optional: reads the OS's current keyboard layout. A load failure (e.g. a
+// native build that doesn't match this Electron) only disables auto-detection.
+let nativeKeymap = null;
+try {
+  nativeKeymap = require('native-keymap');
+} catch (err) {
+  console.warn('native-keymap unavailable; keyboard layout auto-detect is off:', err.message);
+}
 const { MESSAGES, detectLanguage, isLanguage } = require('./i18n');
 
 // Language of the tray menu: the OS language (read once the app is ready, as
@@ -522,6 +531,18 @@ ipcMain.on('window-minimize', () => mainWindow?.minimize());
 ipcMain.on('window-close', () => mainWindow?.close());
 ipcMain.handle('accessibility-get-status', () => accessibilityStatus());
 ipcMain.on('accessibility-open-settings', () => openAccessibilitySettings());
+ipcMain.handle('keyboard-layout-get', () => {
+  if (!nativeKeymap) {
+    return null;
+  }
+  try {
+    const info = nativeKeymap.getCurrentKeyboardLayout();
+    return info ? { platform: process.platform, info } : null;
+  } catch (err) {
+    console.warn('getCurrentKeyboardLayout failed:', err.message);
+    return null;
+  }
+});
 
 app.whenReady().then(() => {
   language = detectLanguage(app.getLocale());
@@ -535,6 +556,7 @@ app.whenReady().then(() => {
   createTray();
   startHook();
   watchAccessibility();
+  nativeKeymap?.onDidChangeKeyboardLayout(() => sendToRenderer('keyboard-layout-changed'));
 
   // Exit (or toggle) passthrough via a global shortcut, since the UI is
   // click-through and hidden while passthrough is on.

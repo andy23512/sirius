@@ -56,6 +56,23 @@ export interface LanguageApi {
   set(language: string): void;
 }
 
+/** What `native-keymap`'s getCurrentKeyboardLayout() returns, per platform. */
+export type OsKeyboardLayoutInfo =
+  | { id: string; name: string; text: string } // Windows (id is the KLID)
+  | { id: string; localizedName: string; lang: string } // macOS
+  | { layout: string; variant: string; group: number }; // Linux (XKB)
+
+export interface DetectedKeyboardLayout {
+  platform: string;
+  info: OsKeyboardLayoutInfo;
+}
+
+/** Reads the OS's current keyboard layout (Electron only). */
+export interface KeyboardLayoutApi {
+  get(): Promise<DetectedKeyboardLayout | null>;
+  onChange(callback: () => void): () => void;
+}
+
 /** API exposed on `window.sirius` by the Electron preload script. */
 export interface SiriusApi {
   /**
@@ -69,6 +86,8 @@ export interface SiriusApi {
   accessibility?: AccessibilityApi;
   /** Language sync for the tray menu. Present only under Electron. */
   language?: LanguageApi;
+  /** OS keyboard layout detection. Present only under Electron. */
+  keyboardLayout?: KeyboardLayoutApi;
 }
 
 declare global {

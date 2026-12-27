@@ -42,6 +42,7 @@ export const ja: Omit<Messages, 'keyLabels'> = {
   searchLayouts: 'レイアウトを検索…',
   openLayoutReference: 'レイアウトの参考資料を開く',
   resetToUs: 'US にリセット',
+  useDetectedLayout: '現在の OS のレイアウトを使う',
   thumb3Switch: '3 つ目の親指スイッチ（CharaChorder 3D）',
   on: 'オン',
   off: 'オフ',

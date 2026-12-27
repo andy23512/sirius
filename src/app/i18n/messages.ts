@@ -48,6 +48,7 @@ export interface Messages {
   searchLayouts: string;
   openLayoutReference: string;
   resetToUs: string;
+  useDetectedLayout: string;
   thumb3Switch: string;
   on: string;
   off: string;

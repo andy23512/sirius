@@ -42,6 +42,7 @@ export const en: Omit<Messages, 'keyLabels'> = {
   searchLayouts: 'Search layouts…',
   openLayoutReference: 'Open layout reference',
   resetToUs: 'Reset to US',
+  useDetectedLayout: 'Use current OS layout',
   thumb3Switch: '3rd thumb switch (CharaChorder 3D)',
   on: 'On',
   off: 'Off',
