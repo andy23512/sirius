@@ -14,7 +14,7 @@
   "homepage": "https://github.com/andy23512/sirius#readme",
   "main": "electron/main.js",
   "scripts": {
-    "postinstall": "electron-builder install-app-deps",
+    "postinstall": "electron-rebuild --force --only native-keymap",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
